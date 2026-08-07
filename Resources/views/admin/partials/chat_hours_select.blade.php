@@ -1,0 +1,1 @@
+{{-- Deprecated: Chat operating hours removed --}}

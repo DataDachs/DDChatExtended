@@ -1,0 +1,25 @@
+{
+    "name": "freescout/ddchatextended",
+    "description": "DDChatExtended Custom Module for FreeScout",
+    "authors": [
+        {
+            "name": "DataDachs",
+            "email": "support@datadachs.de"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\DDChatExtended\\Providers\\DDChatExtendedServiceProvider"
+            ],
+            "aliases": {
+                
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\DDChatExtended\\": ""
+        }
+    }
+}
