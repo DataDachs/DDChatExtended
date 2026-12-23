@@ -74,7 +74,7 @@ class DDChatExtendedController extends Controller
         // Current Operator Status
         $user_id = auth()->id();
         $op_cache = \Cache::get('ddce.operator.' . $user_id);
-        $operator_status = $op_cache['status'] ?? 'online';
+        $operator_status = $op_cache['status'] ?? 'offline';
 
         // Keep operator status cache and active list updated
         \Cache::put('ddce.operator.' . $user_id, [
@@ -580,7 +580,10 @@ class DDChatExtendedController extends Controller
             return response()->json(['status' => 'success']);
         }
 
-        $status = $request->input('status', 'online');
+        $status = $request->input('status', 'offline');
+        if (!in_array($status, ['online', 'away', 'offline'], true)) {
+            $status = 'offline';
+        }
 
         \Cache::put('ddce.operator.' . $user_id, [
             'status' => $status,

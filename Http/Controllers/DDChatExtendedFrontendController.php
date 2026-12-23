@@ -82,7 +82,7 @@ class DDChatExtendedFrontendController extends Controller
         foreach ($active_operators as $u_id => $last_seen) {
             if ($now_ts - $last_seen < 300) {
                 $op_cache = \Cache::get('ddce.operator.' . $u_id);
-                $op_status = $op_cache['status'] ?? 'online';
+                $op_status = $op_cache['status'] ?? 'offline';
                 if ($op_status !== 'offline') {
                     $has_online_operators = true;
                     break;
