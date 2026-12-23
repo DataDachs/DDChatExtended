@@ -10,6 +10,7 @@
 	    {!! \Helper::cspMetaTag(['allow_embedding' => true]) !!}
 
 	    <meta name="robots" content="noindex, nofollow">
+	    <meta name="referrer" content="same-origin">
 	    @php
 	        $widget_settings = $widget_settings ?? \Modules\DDChatExtended\Providers\DDChatExtendedServiceProvider::getWidgetSettings($mailbox->id ?? 0);
 	        $chat_name = !empty($widget_settings['custom_name']) ? $widget_settings['custom_name'] : (!empty($mailbox->name) ? $mailbox->name : __('us'));
@@ -59,9 +60,13 @@
         </style>
 	</head>
     <body class="@if (\Helper::isLocaleRtl()) rtl @endif" @yield('body_attrs')>
-    	<div id="chatw-header" @if (Request::get('color')) style="background-color: {{ \Modules\DDChatExtended\Providers\DDChatExtendedServiceProvider::sanitizeColor(Request::get('color')) }}" @endif>
-    		@if (Request::get('back_url'))
-	    	    <a href="{{ Request::get('back_url') }}" id="chatw-back">
+    	@php
+    		$chatw_color = \Modules\DDChatExtended\Providers\DDChatExtendedServiceProvider::sanitizeColor(Request::get('color'));
+    		$chatw_back_url = \Modules\DDChatExtended\Providers\DDChatExtendedServiceProvider::sanitizeBackUrl(Request::get('back_url'));
+    	@endphp
+    	<div id="chatw-header" @if ($chatw_color) style="background-color: {{ $chatw_color }}" @endif>
+    		@if ($chatw_back_url)
+	    	    <a href="{{ $chatw_back_url }}" id="chatw-back">
 	    			<i class="glyphicon glyphicon-chevron-left"></i>
 	    		</a>
 	    	@endif
@@ -89,7 +94,7 @@
 	    @php
 	        try {
 	    @endphp
-	    {!! Minify::javascript(['/js/jquery.js', '/js/bootstrap.js', '/js/lang.js', '/storage/js/vars.js', '/js/laroute.js', \Module::getPublicPath(DDCHATEXTENDED_MODULE).'/js/laroute.js', \Module::getPublicPath(DDCHATEXTENDED_MODULE).'/js/widget_form.js', '/js/main.js']) !!}
+	    {!! Minify::javascript(['/js/jquery.js', '/js/bootstrap.js', '/js/lang.js', '/js/builds/vars.js', '/js/laroute.js', \Module::getPublicPath(DDCHATEXTENDED_MODULE).'/js/laroute.js', \Module::getPublicPath(DDCHATEXTENDED_MODULE).'/js/widget_form.js', '/js/main.js']) !!}
 	    @php
 	        } catch (\Exception $e) {
 	            if (strstr($e->getMessage(), 'vars.js')) {

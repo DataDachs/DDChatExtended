@@ -266,7 +266,40 @@ class DDChatExtendedServiceProvider extends ServiceProvider
 
     public static function sanitizeColor($color)
     {
-        return preg_replace("#;.*#", '', $color);
+        if (!is_string($color)) {
+            return '';
+        }
+        $color = trim($color);
+
+        if (preg_match('/^#[0-9a-f]{3,8}$/i', $color)
+            || preg_match('/^(rgb|hsl)a?\(\s*[0-9.]+%?\s*(,\s*[0-9.]+%?\s*){2,3}\)$/i', $color)
+            || preg_match('/^[a-z]{3,30}$/i', $color)
+        ) {
+            return $color;
+        }
+
+        return '';
+    }
+
+    public static function sanitizeBackUrl($url)
+    {
+        if (!is_string($url)) {
+            return '';
+        }
+        $url = trim($url);
+
+        if ($url === '' || mb_strlen($url) > 2000) {
+            return '';
+        }
+        // Reject whitespace, control characters and backslashes to prevent browser URL normalization bypasses.
+        if (preg_match('/[\x00-\x20\x7f\\\\]/', $url)) {
+            return '';
+        }
+        if (preg_match('#^https?://[^/?\\#]+#i', $url) || preg_match('#^/(?!/)#', $url)) {
+            return $url;
+        }
+
+        return '';
     }
 
     /**

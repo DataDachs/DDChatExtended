@@ -38,5 +38,5 @@ Route::group(['middleware' => 'web', 'prefix' => \Helper::getSubdirectory(), 'na
 Route::group(['middleware' => [\App\Http\Middleware\EncryptCookies::class, \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class, \Illuminate\Routing\Middleware\SubstituteBindings::class, \App\Http\Middleware\HttpsRedirect::class, \App\Http\Middleware\Localize::class], 'prefix' => \Helper::getSubdirectory(), 'namespace' => 'Modules\DDChatExtended\Http\Controllers'], function()
 {
     Route::get('/ddchat/widget/form/{mailbox_id}', 'DDChatExtendedFrontendController@widgetForm')->name('ddchatextended.widget_form');
-    Route::any('/ddchat/ajax', ['uses' => 'DDChatExtendedFrontendController@ajax', 'laroute' => true])->name('ddchatextended.ajax');
+    Route::post('/ddchat/ajax', ['uses' => 'DDChatExtendedFrontendController@ajax', 'laroute' => true])->name('ddchatextended.ajax');
 });

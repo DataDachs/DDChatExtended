@@ -703,7 +703,7 @@ class DDChatExtendedController extends Controller
         ];
         if (!empty($attachments)) {
             $thread_data['attachments'] = $attachments;
-            $thread_data['attachments_upload_mode'] = \Helper::UPLOAD_MODE_BY_USER;
+            $thread_data['attachments_upload_mode'] = \Helper::UPLOAD_MODE_DEFAULT;
         }
 
         // Create Operator message thread using createExtended

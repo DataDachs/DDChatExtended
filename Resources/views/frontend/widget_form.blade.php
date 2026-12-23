@@ -12,7 +12,10 @@
 		@if ($is_offline)
 			@include('ddchatextended::frontend/partials/offline_form')
 		@else
-			@include('ddchatextended::frontend/partials/submit_form', ['submit_btn_attrs' => (Request::get('color') ? 'style="background-color: '.Request::get('color').'; border-color: '.Request::get('color').'"': '')])
+			@php
+				$chatw_color = \Modules\DDChatExtended\Providers\DDChatExtendedServiceProvider::sanitizeColor(Request::get('color'));
+			@endphp
+			@include('ddchatextended::frontend/partials/submit_form', ['submit_btn_attrs' => ($chatw_color ? 'style="background-color: '.$chatw_color.'; border-color: '.$chatw_color.'"' : '')])
 		@endif
 	</div>
 @endsection
@@ -34,6 +37,6 @@
 	var chat_msg_welcome_text = '{{ __("Welcome! Feel free to ask your questions. You are chatting with real humans here, no bots!") }}';
 	var chat_sound_notification = '{{ asset(\Module::getPublicPath(DDCHATEXTENDED_MODULE).'/audio/sound_notification.mp3') }}';
 	@if (!empty($mailbox) && !empty($mailbox->id))
-		var default_settings = {!! json_encode(\Modules\DDChatExtended\Providers\DDChatExtendedServiceProvider::getWidgetSettings($mailbox->id)) !!};
+		var default_settings = {!! json_encode(\Modules\DDChatExtended\Providers\DDChatExtendedServiceProvider::getWidgetSettings($mailbox->id), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!};
 	@endif
 @endsection
