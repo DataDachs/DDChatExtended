@@ -80,6 +80,23 @@
             'PL': '🇵🇱', 'DK': '🇩🇰', 'SE': '🇸🇪', 'NO': '🇳🇴', 'FI': '🇫🇮'
         };
 
+        function escapeHtml(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function safeUrl(value) {
+            var str = String(value == null ? '' : value).trim();
+            if (/^https?:\/\//i.test(str)) {
+                return escapeHtml(str);
+            }
+            return '#';
+        }
+
         function loadVisitors() {
             $.post("{{ route('ddchatextended.global_live_view.ajax') }}", {
                 _token: "{{ csrf_token() }}",
@@ -111,26 +128,26 @@
 
                         // Visitor info (recognized vs anonymous)
                         var visitorIdStr = (v.id || '').toString();
-                        var visitorName = 'Anonymous #' + (visitorIdStr ? visitorIdStr.substring(0, 6) : 'Visitor');
+                        var visitorName = 'Anonymous #' + escapeHtml(visitorIdStr ? visitorIdStr.substring(0, 6) : 'Visitor');
                         var visitorEmail = '';
                         if (v.customer_name) {
-                            visitorName = '<strong>' + v.customer_name + '</strong>';
+                            visitorName = '<strong>' + escapeHtml(v.customer_name) + '</strong>';
                         }
                         if (v.customer_email) {
-                            visitorEmail = '<div class="text-muted small">' + v.customer_email + '</div>';
+                            visitorEmail = '<div class="text-muted small">' + escapeHtml(v.customer_email) + '</div>';
                         }
 
                         // Mailbox tag
-                        var mailboxName = v.mailbox_name || '-';
+                        var mailboxName = escapeHtml(v.mailbox_name || '-');
                         var mailboxCol = '<span class="label label-info" style="font-weight: normal; font-size: 11px;">' + mailboxName + '</span>';
 
                         // Flag emoji / Location
                         var flag = flags[v.country] || '🏳️';
-                        var location = flag + ' ' + (v.city ? v.city : v.country);
+                        var location = flag + ' ' + escapeHtml(v.city ? v.city : v.country);
 
                         // Current page link
-                        var pageTitle = v.title || v.url;
-                        var current_page = '<a href="' + v.url + '" target="_blank" class="text-ellipsis" style="max-width: 200px; display: inline-block;">' + pageTitle + '</a>';
+                        var pageTitle = escapeHtml(v.title || v.url);
+                        var current_page = '<a href="' + safeUrl(v.url) + '" target="_blank" rel="noopener noreferrer" title="' + pageTitle + '" style="max-width: 200px; display: inline-block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle;">' + pageTitle + '</a>';
 
                         // Breadcrumbs navigation path
                         var breadcrumbs = '';
@@ -139,8 +156,8 @@
                             v.pages.forEach(function(p) {
                                 trail.push(p.title || p.url);
                             });
-                            var trailString = trail.join(' → ');
-                            breadcrumbs = '<span class="text-muted text-ellipsis" style="max-width: 180px; display: inline-block;" title="' + trailString + '">' + trailString + '</span>';
+                            var trailString = escapeHtml(trail.join(' → '));
+                            breadcrumbs = '<span class="text-muted" style="max-width: 180px; display: inline-block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle;" title="' + trailString + '">' + trailString + '</span>';
                         }
 
                         // Invite Action Button status
@@ -148,12 +165,13 @@
                         if (v.invite_status === 'invited') {
                             actionBtn = '<button class="btn btn-default btn-xs disabled" disabled><i class="glyphicon glyphicon-time"></i> ' + '{{ __("Invited") }}' + '</button>';
                         } else {
-                            actionBtn = '<button class="btn btn-primary btn-xs invite-btn" data-id="' + v.id + '" data-name="' + (v.customer_name || 'Visitor') + '"><i class="glyphicon glyphicon-send"></i> ' + '{{ __("Invite") }}' + '</button>';
+                            actionBtn = '<button class="btn btn-primary btn-xs invite-btn" data-id="' + escapeHtml(v.id) + '" data-name="' + escapeHtml(v.customer_name || 'Visitor') + '"><i class="glyphicon glyphicon-send"></i> ' + '{{ __("Invite") }}' + '</button>';
                         }
 
                         var referrerHtml = '-';
                         if (v.referrer && v.referrer !== '-') {
-                            referrerHtml = '<a href="' + v.referrer + '" target="_blank" title="' + v.referrer + '" class="text-ellipsis" style="max-width: 200px; display: inline-block;">' + v.referrer + '</a>';
+                            var refText = escapeHtml(v.referrer);
+                            referrerHtml = '<a href="' + safeUrl(v.referrer) + '" target="_blank" rel="noopener noreferrer" title="' + refText + '" style="max-width: 200px; display: inline-block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle;">' + refText + '</a>';
                         }
 
                         html += '<tr>' +

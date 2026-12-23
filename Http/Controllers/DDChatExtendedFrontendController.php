@@ -179,13 +179,14 @@ class DDChatExtendedFrontendController extends Controller
                 // Geo-IP Flag & City
                 $country = 'Unknown';
                 $city = '';
-                if (isset($_SERVER['HTTP_CF_IPCOUNTRY'])) {
-                    $country = $_SERVER['HTTP_CF_IPCOUNTRY'];
+                $cf_country = strtoupper(trim((string)($request->header('CF-IPCountry') ?: ($_SERVER['HTTP_CF_IPCOUNTRY'] ?? ''))));
+                if ($cf_country && !in_array($cf_country, ['XX', 'T1'], true)) {
+                    $country = $cf_country;
                 } elseif (function_exists('geoip_record_by_name')) {
                     $record = @geoip_record_by_name($request->ip());
-                    if ($record) {
+                    if ($record && !empty($record['country_code'])) {
                         $country = $record['country_code'];
-                        $city = $record['city'];
+                        $city = $record['city'] ?? '';
                     }
                 }
 
@@ -207,6 +208,12 @@ class DDChatExtendedFrontendController extends Controller
                     }
                 }
 
+                // Keep first_seen per active cache session; ignore stale client localStorage values
+                $first_seen = !empty($visitor['first_seen']) ? (int)$visitor['first_seen'] : $now;
+                if ($first_seen <= 0 || $first_seen > $now || ($now - $first_seen) > 86400) {
+                    $first_seen = $now;
+                }
+
                 // Build Visitor Session
                 $visitor = [
                     'id' => $visitor_id,
@@ -214,7 +221,7 @@ class DDChatExtendedFrontendController extends Controller
                     'url' => $current_url,
                     'title' => $current_title,
                     'referrer' => $request->input('referrer') ?: ($visitor['referrer'] ?? ''),
-                    'first_seen' => $request->input('first_seen') ?: ($visitor['first_seen'] ?? $now),
+                    'first_seen' => $first_seen,
                     'idle_since' => $request->input('idle_since') ?: null,
                     'customer_id' => $customer_id,
                     'customer_name' => $customer_name,

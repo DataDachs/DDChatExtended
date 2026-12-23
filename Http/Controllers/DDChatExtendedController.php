@@ -234,7 +234,7 @@ class DDChatExtendedController extends Controller
 
                         $duration = '0s';
                         if (!empty($visitor['first_seen'])) {
-                            $diff = $now - $visitor['first_seen'];
+                            $diff = max(0, $now - (int)$visitor['first_seen']);
                             if ($diff < 60) {
                                 $duration = $diff . 's';
                             } elseif ($diff < 3600) {
@@ -324,7 +324,7 @@ class DDChatExtendedController extends Controller
                         // Calculate active duration
                         $duration = '0s';
                         if (!empty($visitor['first_seen'])) {
-                            $diff = $now - $visitor['first_seen'];
+                            $diff = max(0, $now - (int)$visitor['first_seen']);
                             if ($diff < 60) {
                                 $duration = $diff . 's';
                             } elseif ($diff < 3600) {

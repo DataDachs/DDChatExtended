@@ -15,10 +15,22 @@ if (typeof(FreeScoutW) != "undefined" && FreeScoutW && typeof(FreeScoutW.s) != "
     }
     FreeScoutW.visitor_id = localStorage.getItem('ddce_visitor_id');
 
-    if (!localStorage.getItem('ddce_first_seen')) {
-        localStorage.setItem('ddce_first_seen', Math.floor(Date.now() / 1000));
+    // Drop legacy persistent first_seen from localStorage so old visits do not inflate duration
+    try {
+        localStorage.removeItem('ddce_first_seen');
+    } catch (e) {}
+
+    var sessionFirstSeen = null;
+    try {
+        sessionFirstSeen = sessionStorage.getItem('ddce_first_seen');
+        if (!sessionFirstSeen) {
+            sessionFirstSeen = Math.floor(Date.now() / 1000).toString();
+            sessionStorage.setItem('ddce_first_seen', sessionFirstSeen);
+        }
+    } catch (e) {
+        sessionFirstSeen = Math.floor(Date.now() / 1000).toString();
     }
-    FreeScoutW.first_seen = localStorage.getItem('ddce_first_seen');
+    FreeScoutW.first_seen = sessionFirstSeen;
 
     // Idle detection
     FreeScoutW.last_active = Math.floor(Date.now() / 1000);
