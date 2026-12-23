@@ -101,5 +101,8 @@
     "Standard Chat (Bubble)": "Standaard chat (Bubbel)",
     "Silent Tracking (No Bubble)": "Stille tracking (Geen bubbel)",
     "Chat Widget Embedding Code": "Insluitcode chat-widget",
-    "Embed the live chat widget or silent tracking script on your website using one of the options below.": "Sluit de live-chatwidget of het stille tracking-script in op uw website."
+    "Embed the live chat widget or silent tracking script on your website using one of the options below.": "Sluit de live-chatwidget of het stille tracking-script in op uw website.",
+    "All": "Alle",
+    "All Mailboxes": "Alle mailboxen",
+    "Mailbox": "Mailbox"
 }

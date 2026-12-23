@@ -21,6 +21,7 @@
                         </a>
                         <h4 style="margin: 0; font-size: 15px; font-weight: bold; color: #333;">
                             Chat #{{ $conversation->number }} 
+                            <span class="label label-info" style="font-size: 10px; font-weight: normal; margin-left: 5px;">{{ $mailbox->name }}</span>
                             @if ($is_online)
                                 <span class="label label-success" style="font-size: 10px; margin-left: 5px;">{{ __('Online') }}</span>
                             @else

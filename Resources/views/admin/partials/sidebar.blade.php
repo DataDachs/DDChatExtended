@@ -1,22 +1,42 @@
 <div class="dropdown sidebar-title">
     @php
         $menu_mailboxes = auth()->user()->mailboxesCanView(true);
+        $is_all = !empty($is_all_mailboxes) || ((string)($mailbox->id ?? '') === 'all');
+        $current_route = Route::currentRouteName();
+        $all_target_route = in_array($current_route, [
+            'ddchatextended.dashboard',
+            'ddchatextended.live_view',
+            'ddchatextended.active_chats',
+        ], true) ? $current_route : 'ddchatextended.dashboard';
+        $mailbox_target_route = in_array($current_route, [
+            'ddchatextended.dashboard',
+            'ddchatextended.live_view',
+            'ddchatextended.active_chats',
+            'ddchatextended.settings',
+            'ddchatextended.widget_code',
+        ], true) ? $current_route : 'ddchatextended.dashboard';
     @endphp
     <span class="dropdown-toggle" data-toggle="dropdown" role="button" aria-expanded="false" aria-haspopup="true" v-pre>
-        {{ $mailbox->name }} @if (count($menu_mailboxes) > 1)<span class="caret"></span>@endif
+        {{ $is_all ? __('All') : $mailbox->name }} @if (count($menu_mailboxes) > 1 || $is_all)<span class="caret"></span>@endif
     </span>
-    @if (count($menu_mailboxes) > 1)
+    @if (count($menu_mailboxes) > 1 || $is_all)
         <ul class="dropdown-menu dm-scrollable">
+            <li @if ($is_all)class="active"@endif>
+                <a href="{{ route($all_target_route, ['mailbox_id' => 'all']) }}">
+                    <strong>{{ __('All') }}</strong>
+                </a>
+            </li>
+            <li role="separator" class="divider"></li>
             @foreach ($menu_mailboxes as $mailbox_item)
-                <li @if ($mailbox_item->id == $mailbox->id)class="active"@endif>
-                    <a href="{{ route(Route::currentRouteName(), array_merge(request()->route()->parameters(), ['mailbox_id' => $mailbox_item->id])) }}">
+                <li @if (!$is_all && $mailbox_item->id == $mailbox->id)class="active"@endif>
+                    <a href="{{ route($mailbox_target_route, ['mailbox_id' => $mailbox_item->id]) }}">
                         {{ $mailbox_item->name }}
                     </a>
                 </li>
             @endforeach
         </ul>
     @endif
-    <span class="sidebar-title-email">{{ $mailbox->email }}</span>
+    <span class="sidebar-title-email">{{ $is_all ? __('All Mailboxes') : $mailbox->email }}</span>
 </div>
 
 <style>
@@ -103,18 +123,28 @@
     </li>
 
     @if (auth()->user()->isAdmin())
-        <li class="{{ \Helper::menuSelectedHtml('ddchatextended.settings') }}">
-            <a href="{{ route('ddchatextended.settings', ['mailbox_id' => $mailbox->id]) }}">
-                <i class="glyphicon glyphicon-cog"></i> &nbsp;{{ __('Settings') }}
-            </a>
-        </li>
-        <li class="{{ \Helper::menuSelectedHtml('ddchatextended.widget_code') }}">
-            <a href="{{ route('ddchatextended.widget_code', ['mailbox_id' => $mailbox->id]) }}">
-                <i class="glyphicon glyphicon-th-large"></i> &nbsp;{{ __('Widget Code') }}
-            </a>
-        </li>
+        @if ($is_all)
+            <li class="{{ \Helper::menuSelectedHtml('ddchatextended.global_settings') }}">
+                <a href="{{ route('ddchatextended.global_settings') }}">
+                    <i class="glyphicon glyphicon-cog"></i> &nbsp;{{ __('Settings') }}
+                </a>
+            </li>
+        @else
+            <li class="{{ \Helper::menuSelectedHtml('ddchatextended.settings') }}">
+                <a href="{{ route('ddchatextended.settings', ['mailbox_id' => $mailbox->id]) }}">
+                    <i class="glyphicon glyphicon-cog"></i> &nbsp;{{ __('Settings') }}
+                </a>
+            </li>
+            <li class="{{ \Helper::menuSelectedHtml('ddchatextended.widget_code') }}">
+                <a href="{{ route('ddchatextended.widget_code', ['mailbox_id' => $mailbox->id]) }}">
+                    <i class="glyphicon glyphicon-th-large"></i> &nbsp;{{ __('Widget Code') }}
+                </a>
+            </li>
+        @endif
     @endif
 </ul>
-<a href="{{ route('mailboxes.view', ['id' => $mailbox->id]) }}" class="btn btn-bordered btn-sidebar btn-rounded" data-toggle="tooltip" title="{{ __('Open Mailbox') }}">
-    <i class="glyphicon glyphicon-arrow-right"></i>
-</a>
+@if (!$is_all)
+    <a href="{{ route('mailboxes.view', ['id' => $mailbox->id]) }}" class="btn btn-bordered btn-sidebar btn-rounded" data-toggle="tooltip" title="{{ __('Open Mailbox') }}">
+        <i class="glyphicon glyphicon-arrow-right"></i>
+    </a>
+@endif

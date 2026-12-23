@@ -101,5 +101,8 @@
     "Standard Chat (Bubble)": "צ'אט רגיל (בועית)",
     "Silent Tracking (No Bubble)": "מעקב שקט (ללא בועית)",
     "Chat Widget Embedding Code": "קוד הטמעת ווידג'ט",
-    "Embed the live chat widget or silent tracking script on your website using one of the options below.": "הטמע את ווידג'ט הצ'אט או סקריפט המעקב השקט באתר שלך."
+    "Embed the live chat widget or silent tracking script on your website using one of the options below.": "הטמע את ווידג'ט הצ'אט או סקריפט המעקב השקט באתר שלך.",
+    "All": "הכל",
+    "All Mailboxes": "כל תיבות הדואר",
+    "Mailbox": "תיבת דואר"
 }

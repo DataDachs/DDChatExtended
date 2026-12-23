@@ -101,5 +101,8 @@
     "Standard Chat (Bubble)": "Chat estándar (Burbuja)",
     "Silent Tracking (No Bubble)": "Rastreo silencioso (Sin burbuja)",
     "Chat Widget Embedding Code": "Código para incrustar el widget",
-    "Embed the live chat widget or silent tracking script on your website using one of the options below.": "Incrusta el widget de chat en vivo o el script de rastreo silencioso en tu sitio web usando una de las siguientes opciones."
+    "Embed the live chat widget or silent tracking script on your website using one of the options below.": "Incrusta el widget de chat en vivo o el script de rastreo silencioso en tu sitio web usando una de las siguientes opciones.",
+    "All": "Todos",
+    "All Mailboxes": "Todos los buzones",
+    "Mailbox": "Buzón"
 }

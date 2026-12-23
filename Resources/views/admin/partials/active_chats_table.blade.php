@@ -8,6 +8,9 @@
             <thead>
                 <tr>
                     <th style="padding-left: 15px; width: 60px;">{{ __('Number') }}</th>
+                    @if (!empty($is_all_mailboxes))
+                        <th>{{ __('Mailbox') }}</th>
+                    @endif
                     <th>{{ __('Customer') }}</th>
                     <th>{{ __('Last Message preview') }}</th>
                     <th>{{ __('Assignee') }}</th>
@@ -19,6 +22,14 @@
                 @foreach ($chats as $chat)
                     <tr>
                         <td style="padding-left: 15px;">#{{ $chat->number }}</td>
+                        @if (!empty($is_all_mailboxes))
+                            <td>
+                                <span class="label label-info" style="font-weight: normal; font-size: 11px;">{{ $chat->mailbox->name ?? '-' }}</span>
+                                @if (!empty($chat->mailbox->email))
+                                    <div class="text-muted small">{{ $chat->mailbox->email }}</div>
+                                @endif
+                            </td>
+                        @endif
                         <td>
                             @if ($chat->customer)
                                 <strong>{{ $chat->customer->getFullName(true) }}</strong>
@@ -28,7 +39,7 @@
                             @endif
                         </td>
                         <td>
-                            <div class="text-ellipsis" style="max-width: 300px;" title="{{ $chat->preview }}">
+                            <div style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ $chat->preview }}">
                                 {{ $chat->preview }}
                             </div>
                         </td>
@@ -41,7 +52,7 @@
                         </td>
                         <td>{{ $chat->updated_at->diffForHumans() }}</td>
                         <td style="text-align: right; padding-right: 15px;">
-                            <a href="{{ route('ddchatextended.conversation.view', ['mailbox_id' => $mailbox->id, 'id' => $chat->id]) }}" class="btn btn-primary btn-xs">
+                            <a href="{{ route('ddchatextended.conversation.view', ['mailbox_id' => $chat->mailbox_id, 'id' => $chat->id]) }}" class="btn btn-primary btn-xs">
                                 <i class="glyphicon glyphicon-comment"></i> {{ __('Reply / Open') }}
                             </a>
                         </td>

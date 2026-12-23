@@ -24,6 +24,9 @@
                         <tr>
                             <th style="padding-left: 15px; width: 40px;"></th>
                             <th>{{ __('Visitor') }}</th>
+                            @if (!empty($is_all_mailboxes))
+                                <th>{{ __('Mailbox') }}</th>
+                            @endif
                             <th>{{ __('Location') }}</th>
                             <th>{{ __('Current Page') }}</th>
                             <th>{{ __('Breadcrumbs Path') }}</th>
@@ -34,7 +37,7 @@
                     </thead>
                     <tbody id="visitors-list">
                         <tr>
-                            <td colspan="8" class="text-center text-muted" style="padding: 40px;">
+                            <td colspan="{{ !empty($is_all_mailboxes) ? 9 : 8 }}" class="text-center text-muted" style="padding: 40px;">
                                 <img src="{{ asset('/img/loader-tiny.gif') }}" /> &nbsp;{{ __('Loading online visitors') }}...
                             </td>
                         </tr>
@@ -72,6 +75,16 @@
     @parent
     $(document).ready(function() {
         var $visitorsList = $('#visitors-list');
+        var isAllMailboxes = {{ !empty($is_all_mailboxes) ? 'true' : 'false' }};
+        var tableColspan = isAllMailboxes ? 9 : 8;
+
+        function extractHost(url) {
+            try {
+                return new URL(url).hostname || '';
+            } catch (e) {
+                return '';
+            }
+        }
 
         // Flag Emojis map for major countries
         var flags = {
@@ -110,7 +123,7 @@
                     $('#ddce-visitor-badge').text(visitors_count).toggle(visitors_count > 0);
 
                     if (visitors_count === 0) {
-                        $visitorsList.html('<tr><td colspan="8" class="text-center text-muted" style="padding: 40px;">' +
+                        $visitorsList.html('<tr><td colspan="' + tableColspan + '" class="text-center text-muted" style="padding: 40px;">' +
                             '{{ __("No active website visitors currently online") }}' +
                             '</td></tr>');
                         return;
@@ -171,13 +184,25 @@
                             referrerHtml = '<a href="' + safeUrl(v.referrer) + '" target="_blank" rel="noopener noreferrer" title="' + refText + '" style="max-width: 250px; display: inline-block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle;">' + refText + '</a>';
                         }
 
+                        var mailboxColHtml = '';
+                        if (isAllMailboxes) {
+                            var mbName = (v.mailbox_name || '-').toString();
+                            var host = extractHost(v.url || '');
+                            var hostHtml = '';
+                            if (host && host.toLowerCase() !== mbName.toLowerCase()) {
+                                hostHtml = '<div class="text-muted small">' + escapeHtml(host) + '</div>';
+                            }
+                            mailboxColHtml = '<td><span class="label label-info" style="font-weight: normal; font-size: 11px;">' + escapeHtml(mbName) + '</span>' + hostHtml + '</td>';
+                        }
+
                         html += '<tr>' +
                             '<td style="padding-left: 15px;">' + statusIcon + '</td>' +
                             '<td>' + visitorName + visitorEmail + '</td>' +
+                            mailboxColHtml +
                             '<td>' + location + '</td>' +
                             '<td>' + current_page + '</td>' +
                             '<td>' + breadcrumbs + '</td>' +
-                            '<td>' + v.duration_friendly + '</td>' +
+                            '<td>' + escapeHtml(v.duration_friendly) + '</td>' +
                             '<td class="small">' + referrerHtml + '</td>' +
                             '<td style="text-align: right; padding-right: 15px;">' + actionBtn + '</td>' +
                             '</tr>';

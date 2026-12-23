@@ -101,5 +101,8 @@
     "Standard Chat (Bubble)": "Standard Chat (Bubble)",
     "Silent Tracking (No Bubble)": "Silent Tracking (No Bubble)",
     "Chat Widget Embedding Code": "Chat Widget Embedding Code",
-    "Embed the live chat widget or silent tracking script on your website using one of the options below.": "Embed the live chat widget or silent tracking script on your website using one of the options below."
+    "Embed the live chat widget or silent tracking script on your website using one of the options below.": "Embed the live chat widget or silent tracking script on your website using one of the options below.",
+    "All": "All",
+    "All Mailboxes": "All Mailboxes",
+    "Mailbox": "Mailbox"
 }

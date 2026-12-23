@@ -110,6 +110,9 @@
                             <thead>
                                 <tr>
                                     <th style="border-top: 0; padding-left: 15px;">{{ __('Number') }}</th>
+                                    @if (!empty($is_all_mailboxes))
+                                        <th style="border-top: 0;">{{ __('Mailbox') }}</th>
+                                    @endif
                                     <th style="border-top: 0;">{{ __('Customer') }}</th>
                                     <th style="border-top: 0;">{{ __('Status') }}</th>
                                     <th style="border-top: 0;">{{ __('Started') }}</th>
@@ -120,6 +123,11 @@
                                 @foreach ($recent_chats as $chat)
                                     <tr>
                                         <td style="padding-left: 15px;">#{{ $chat->number }}</td>
+                                        @if (!empty($is_all_mailboxes))
+                                            <td>
+                                                <span class="label label-info" style="font-weight: normal; font-size: 11px;">{{ $chat->mailbox->name ?? '-' }}</span>
+                                            </td>
+                                        @endif
                                         <td>
                                             @if ($chat->customer)
                                                 <strong>{{ $chat->customer->getFullName(true) }}</strong>
@@ -139,7 +147,7 @@
                                         </td>
                                         <td>{{ $chat->created_at->diffForHumans() }}</td>
                                         <td style="text-align: right; padding-right: 15px;">
-                                            <a href="{{ route('ddchatextended.conversation.view', ['mailbox_id' => $mailbox->id, 'id' => $chat->id]) }}" class="btn btn-default btn-xs">{{ __('View Thread') }}</a>
+                                            <a href="{{ route('ddchatextended.conversation.view', ['mailbox_id' => $chat->mailbox_id, 'id' => $chat->id]) }}" class="btn btn-default btn-xs">{{ __('View Thread') }}</a>
                                         </td>
                                     </tr>
                                 @endforeach

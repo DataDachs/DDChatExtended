@@ -101,5 +101,8 @@
     "Standard Chat (Bubble)": "Стандартный чат (Виджет)",
     "Silent Tracking (No Bubble)": "Тихий трекинг (Без виджета)",
     "Chat Widget Embedding Code": "Код вставки виджета чата",
-    "Embed the live chat widget or silent tracking script on your website using one of the options below.": "Вставьте виджет онлайн-чата или скрипт тихого трекинга на ваш сайт."
+    "Embed the live chat widget or silent tracking script on your website using one of the options below.": "Вставьте виджет онлайн-чата или скрипт тихого трекинга на ваш сайт.",
+    "All": "Все",
+    "All Mailboxes": "Все ящики",
+    "Mailbox": "Почтовый ящик"
 }

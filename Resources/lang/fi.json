@@ -101,5 +101,8 @@
     "Standard Chat (Bubble)": "Vakio-chat (Kupla)",
     "Silent Tracking (No Bubble)": "Hiljainen seuranta (Ei kuplaa)",
     "Chat Widget Embedding Code": "Chat-widgetin upotuskoodi",
-    "Embed the live chat widget or silent tracking script on your website using one of the options below.": "Upota live-chat-widget tai hiljainen seurantascripti sivustollesi jollakin alla olevista vaihtoehdoista."
+    "Embed the live chat widget or silent tracking script on your website using one of the options below.": "Upota live-chat-widget tai hiljainen seurantascripti sivustollesi jollakin alla olevista vaihtoehdoista.",
+    "All": "Kaikki",
+    "All Mailboxes": "Kaikki postilaatikot",
+    "Mailbox": "Postilaatikko"
 }

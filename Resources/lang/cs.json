@@ -101,5 +101,8 @@
     "Standard Chat (Bubble)": "Standardní chat (Bublina)",
     "Silent Tracking (No Bubble)": "Tiché sledování (Bez bubliny)",
     "Chat Widget Embedding Code": "Kód pro vložení widgetu chatu",
-    "Embed the live chat widget or silent tracking script on your website using one of the options below.": "Vložte live chat widget nebo skript tichého sledování na své webové stránky pomocí jedné z níže uvedených možností."
+    "Embed the live chat widget or silent tracking script on your website using one of the options below.": "Vložte live chat widget nebo skript tichého sledování na své webové stránky pomocí jedné z níže uvedených možností.",
+    "All": "Vše",
+    "All Mailboxes": "Všechny schránky",
+    "Mailbox": "Schránka"
 }

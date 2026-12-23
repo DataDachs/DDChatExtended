@@ -30,14 +30,32 @@ class DDChatExtendedController extends Controller
      */
     private function getCommonData($mailbox_id)
     {
-        $mailbox = Mailbox::findOrFail($mailbox_id);
         $mailboxes = auth()->user()->mailboxesCanView(true);
-        
-        // Active Chats Count & Unread Chats Count
-        $active_conversations = Conversation::where('mailbox_id', $mailbox_id)
-            ->where('type', Conversation::TYPE_CHAT)
-            ->whereIn('status', [Conversation::STATUS_ACTIVE, Conversation::STATUS_PENDING])
-            ->get();
+        $allowed_mailbox_ids = $mailboxes->pluck('id')->map(function ($id) {
+            return (int)$id;
+        })->toArray();
+        $is_all = ((string)$mailbox_id === 'all');
+
+        if ($is_all) {
+            if (empty($allowed_mailbox_ids)) {
+                abort(403, 'No mailbox access');
+            }
+            $mailbox = (object) [
+                'id' => 'all',
+                'name' => __('All'),
+                'email' => __('All Mailboxes'),
+            ];
+            $active_conversations = Conversation::whereIn('mailbox_id', $allowed_mailbox_ids)
+                ->where('type', Conversation::TYPE_CHAT)
+                ->whereIn('status', [Conversation::STATUS_ACTIVE, Conversation::STATUS_PENDING])
+                ->get();
+        } else {
+            $mailbox = Mailbox::findOrFail($mailbox_id);
+            $active_conversations = Conversation::where('mailbox_id', $mailbox_id)
+                ->where('type', Conversation::TYPE_CHAT)
+                ->whereIn('status', [Conversation::STATUS_ACTIVE, Conversation::STATUS_PENDING])
+                ->get();
+        }
 
         $active_chats_count = $active_conversations->count();
         $unread_chats_count = 0;
@@ -63,8 +81,14 @@ class DDChatExtendedController extends Controller
             if ($now - $last_ping < 45) {
                 $visitor = \Cache::get('ddce.v.' . $v_id);
                 if ($visitor) {
-                    if (!empty($visitor['mailbox_id']) && (int)$visitor['mailbox_id'] !== (int)$mailbox_id) {
-                        continue;
+                    if ($is_all) {
+                        if (!empty($visitor['mailbox_id']) && !in_array((int)$visitor['mailbox_id'], $allowed_mailbox_ids, true)) {
+                            continue;
+                        }
+                    } else {
+                        if (!empty($visitor['mailbox_id']) && (int)$visitor['mailbox_id'] !== (int)$mailbox_id) {
+                            continue;
+                        }
                     }
                     $visitors_count++;
                 }
@@ -89,6 +113,8 @@ class DDChatExtendedController extends Controller
         return [
             'mailbox' => $mailbox,
             'mailboxes' => $mailboxes,
+            'is_all_mailboxes' => $is_all,
+            'allowed_mailbox_ids' => $allowed_mailbox_ids,
             'active_chats_count' => $active_chats_count,
             'unread_chats_count' => $unread_chats_count,
             'visitors_count' => $visitors_count,
@@ -104,11 +130,18 @@ class DDChatExtendedController extends Controller
         $data = $this->getCommonData($mailbox_id);
 
         // Get recent chat conversations (last 10)
-        $recent_chats = Conversation::where('mailbox_id', $mailbox_id)
+        $recent_chats_query = Conversation::with('mailbox')
             ->where('type', Conversation::TYPE_CHAT)
             ->orderBy('created_at', 'desc')
-            ->limit(10)
-            ->get();
+            ->limit(10);
+
+        if ($data['is_all_mailboxes']) {
+            $recent_chats_query->whereIn('mailbox_id', $data['allowed_mailbox_ids']);
+        } else {
+            $recent_chats_query->where('mailbox_id', $mailbox_id);
+        }
+
+        $recent_chats = $recent_chats_query->get();
 
         // Get online operators status
         $active_operators = \Cache::get('ddce.active_operators', []);
@@ -294,6 +327,11 @@ class DDChatExtendedController extends Controller
     public function liveView($mailbox_id)
     {
         $data = $this->getCommonData($mailbox_id);
+        $settings_mailbox_id = $data['is_all_mailboxes']
+            ? ($data['allowed_mailbox_ids'][0] ?? 0)
+            : $mailbox_id;
+        $data['widget_settings'] = $settings_mailbox_id ? DDChat::getWidgetSettings($settings_mailbox_id) : [];
+
         return view('ddchatextended::admin/live_view', $data);
     }
 
@@ -303,6 +341,12 @@ class DDChatExtendedController extends Controller
     public function liveViewAjax(Request $request, $mailbox_id)
     {
         $action = $request->input('action');
+        $is_all = ((string)$mailbox_id === 'all');
+        $mailboxes = auth()->user()->mailboxesCanView(true);
+        $allowed_mailbox_ids = $mailboxes->pluck('id')->map(function ($id) {
+            return (int)$id;
+        })->toArray();
+        $mailbox_names_by_id = $mailboxes->pluck('name', 'id')->toArray();
 
         if ($action === 'get_visitors') {
             $active_visitors = \Cache::get('ddce.active_visitors', []);
@@ -316,9 +360,19 @@ class DDChatExtendedController extends Controller
                     if ($visitor) {
                         $updated_visitors[$v_id] = $last_ping;
 
-                        // Filter by mailbox_id (allow empty for legacy support)
-                        if (!empty($visitor['mailbox_id']) && (int)$visitor['mailbox_id'] !== (int)$mailbox_id) {
-                            continue;
+                        if ($is_all) {
+                            if (!empty($visitor['mailbox_id']) && !in_array((int)$visitor['mailbox_id'], $allowed_mailbox_ids, true)) {
+                                continue;
+                            }
+                        } else {
+                            // Filter by mailbox_id (allow empty for legacy support)
+                            if (!empty($visitor['mailbox_id']) && (int)$visitor['mailbox_id'] !== (int)$mailbox_id) {
+                                continue;
+                            }
+                        }
+
+                        if (empty($visitor['mailbox_name']) && !empty($visitor['mailbox_id'])) {
+                            $visitor['mailbox_name'] = $mailbox_names_by_id[(int)$visitor['mailbox_id']] ?? '-';
                         }
 
                         // Calculate active duration
@@ -360,6 +414,13 @@ class DDChatExtendedController extends Controller
 
             if (empty($visitor_id) || empty($message)) {
                 return response()->json(['status' => 'error', 'msg' => 'Missing parameter'], 400);
+            }
+
+            if ($is_all) {
+                $visitor = \Cache::get('ddce.v.' . $visitor_id);
+                if (!$visitor || (!empty($visitor['mailbox_id']) && !in_array((int)$visitor['mailbox_id'], $allowed_mailbox_ids, true))) {
+                    return response()->json(['status' => 'error', 'msg' => 'Unauthorized'], 403);
+                }
             }
 
             \Cache::put('ddce.invite.' . $visitor_id, [
@@ -440,17 +501,24 @@ class DDChatExtendedController extends Controller
      */
     public function activeChats(Request $request, $mailbox_id = null)
     {
-        if ($mailbox_id === null && is_numeric($request->route('mailbox_id'))) {
+        if ($mailbox_id === null && $request->route('mailbox_id')) {
             $mailbox_id = $request->route('mailbox_id');
         }
 
         $data = $this->getCommonData($mailbox_id);
 
-        $chats = Conversation::where('mailbox_id', $mailbox_id)
+        $chats_query = Conversation::with(['mailbox', 'customer', 'user'])
             ->where('type', Conversation::TYPE_CHAT)
             ->whereIn('status', [Conversation::STATUS_ACTIVE, Conversation::STATUS_PENDING])
-            ->orderBy('updated_at', 'desc')
-            ->get();
+            ->orderBy('updated_at', 'desc');
+
+        if ($data['is_all_mailboxes']) {
+            $chats_query->whereIn('mailbox_id', $data['allowed_mailbox_ids']);
+        } else {
+            $chats_query->where('mailbox_id', $mailbox_id);
+        }
+
+        $chats = $chats_query->get();
 
         if ($request->ajax() || $request->input('ajax')) {
             $html = view('ddchatextended::admin/partials/active_chats_table', array_merge($data, [
@@ -460,6 +528,8 @@ class DDChatExtendedController extends Controller
             return response()->json([
                 'status' => 'success',
                 'count' => $chats->count(),
+                'active_chats_count' => $data['active_chats_count'],
+                'unread_chats_count' => $data['unread_chats_count'],
                 'html' => $html
             ]);
         }
@@ -476,6 +546,10 @@ class DDChatExtendedController extends Controller
      */
     public function settings($mailbox_id)
     {
+        if ((string)$mailbox_id === 'all') {
+            return redirect()->route('ddchatextended.global_settings');
+        }
+
         $data = $this->getCommonData($mailbox_id);
         $widget_settings = DDChat::getWidgetSettings($mailbox_id);
 
@@ -543,6 +617,14 @@ class DDChatExtendedController extends Controller
      */
     public function widgetCode($mailbox_id)
     {
+        if ((string)$mailbox_id === 'all') {
+            $mailboxes = auth()->user()->mailboxesCanView(true);
+            if (empty($mailboxes) || count($mailboxes) === 0) {
+                abort(403, 'No mailbox access');
+            }
+            return redirect()->route('ddchatextended.widget_code', ['mailbox_id' => $mailboxes[0]->id]);
+        }
+
         $data = $this->getCommonData($mailbox_id);
         $widget_settings = DDChat::getWidgetSettings($mailbox_id);
 

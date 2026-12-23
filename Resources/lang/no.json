@@ -101,5 +101,8 @@
     "Standard Chat (Bubble)": "Standard chat (Boble)",
     "Silent Tracking (No Bubble)": "Stille sporing (Ingen boble)",
     "Chat Widget Embedding Code": "Innbyggingskode for chat-widget",
-    "Embed the live chat widget or silent tracking script on your website using one of the options below.": "Bygg inn live-chat-widgeten eller skriptet for stille sporing på nettstedet ditt."
+    "Embed the live chat widget or silent tracking script on your website using one of the options below.": "Bygg inn live-chat-widgeten eller skriptet for stille sporing på nettstedet ditt.",
+    "All": "Alle",
+    "All Mailboxes": "Alle postkasser",
+    "Mailbox": "Postkasse"
 }

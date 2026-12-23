@@ -2,7 +2,7 @@
     "name": "DDChatExtended",
     "alias": "ddchatextended",
     "description": "Extended Live Chat with Visitor Tracking, Proactive Invites, and CustomerSync integration.",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "detailsUrl": "https://github.com/DataDachs/DDChatExtended",
     "latestVersionUrl": "https://raw.githubusercontent.com/DataDachs/DDChatExtended/main/VERSION",
     "latestVersionZipUrl": "https://github.com/DataDachs/DDChatExtended/archive/refs/heads/main.zip",
